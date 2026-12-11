@@ -49,8 +49,20 @@ El dump incluye `alembic_version`, así que las migraciones quedan al día.
 Nada corre solo en el VPS todavía (Celery es la Fase 5). Para refrescar
 indicadores: `docker exec <contenedor-backend> python scripts/fetch_economic_data.py`.
 
-## 5. /cartera (swingTrade)
-Los endpoints de cartera leen archivos de swingTrade (`SWINGTRADE_LEDGER_PATH`,
-`SWINGTRADE_SNAPSHOT_PATH`). Por defecto el deploy **no** los configura: la API
-es pública y `/api/v1/portfolio` expondría tus posiciones reales. Antes de
-activarlo hay que protegerlo con login.
+## 5. /cartera (swingTrade) — opcional y protegida
+La cartera lee archivos de swingTrade que el compose monta de solo lectura desde
+`/opt/swingTrade/reports/paper` (hace falta que swingTrade viva en el mismo VPS).
+Queda **desactivada** hasta que definas en Coolify:
+
+| Variable | Valor |
+|---|---|
+| `PORTFOLIO_TOKEN` | `openssl rand -hex 24` (el mismo para backend y frontend; el compose ya lo pasa) |
+| `CARTERA_USER` | usuario para entrar a `/cartera` |
+| `CARTERA_PASSWORD` | clave larga aleatoria |
+
+- `https://precios.vila.ar/cartera` pide usuario y clave (Basic Auth).
+- La página consulta `/api/cartera`, que reenvía al backend por la red interna con el token.
+- `https://api.precios.vila.ar/api/v1/portfolio` sin el token responde 401 (y 404 si no hay `PORTFOLIO_TOKEN`).
+- Sin `CARTERA_USER`/`CARTERA_PASSWORD` las rutas del frontend responden 404.
+
+Este bloque requiere que el PR de la cartera (#1) esté mergeado.

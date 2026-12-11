@@ -33,6 +33,14 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_CLAIMS_EMAIL: ${VAPID_CLAIMS_EMAIL:-}
+      # Cartera (swingTrade): sin PORTFOLIO_TOKEN el endpoint /portfolio no existe
+      PORTFOLIO_TOKEN: ${PORTFOLIO_TOKEN:-}
+      SWINGTRADE_LEDGER_PATH: ${PORTFOLIO_TOKEN:+/swingtrade/real_trades.csv}
+      SWINGTRADE_SNAPSHOT_PATH: ${PORTFOLIO_TOKEN:+/swingtrade/real_snapshot.json}
+    volumes:
+      # Carpeta (no archivos sueltos) de solo lectura: swingTrade reescribe los
+      # archivos y un bind de archivo se rompería al reemplazarlos
+      - /opt/swingTrade/reports/paper:/swingtrade:ro
     expose:
       - "8000"
     healthcheck:
@@ -49,6 +57,12 @@ services:
         NEXT_PUBLIC_API_URL: https://api.precios.vila.ar/api/v1
         NEXT_PUBLIC_SITE_URL: https://precios.vila.ar
     restart: unless-stopped
+    environment:
+      # Login de /cartera (Basic Auth) y acceso server-side al backend
+      CARTERA_USER: ${CARTERA_USER:-}
+      CARTERA_PASSWORD: ${CARTERA_PASSWORD:-}
+      PORTFOLIO_TOKEN: ${PORTFOLIO_TOKEN:-}
+      PORTFOLIO_API_URL: http://backend:8000/api/v1
     depends_on:
       - backend
     expose:
