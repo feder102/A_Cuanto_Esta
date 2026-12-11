@@ -35,8 +35,9 @@ services:
       VAPID_CLAIMS_EMAIL: ${VAPID_CLAIMS_EMAIL:-}
       # Cartera (swingTrade): sin PORTFOLIO_TOKEN el endpoint /portfolio no existe
       PORTFOLIO_TOKEN: ${PORTFOLIO_TOKEN:-}
-      SWINGTRADE_LEDGER_PATH: ${PORTFOLIO_TOKEN:+/swingtrade/real_trades.csv}
-      SWINGTRADE_SNAPSHOT_PATH: ${PORTFOLIO_TOKEN:+/swingtrade/real_snapshot.json}
+      # Rutas fijas dentro del contenedor; sin PORTFOLIO_TOKEN el endpoint no existe (404)
+      SWINGTRADE_LEDGER_PATH: /swingtrade/real_trades.csv
+      SWINGTRADE_SNAPSHOT_PATH: /swingtrade/real_snapshot.json
     volumes:
       # Carpeta (no archivos sueltos) de solo lectura: swingTrade reescribe los
       # archivos y un bind de archivo se rompería al reemplazarlos
