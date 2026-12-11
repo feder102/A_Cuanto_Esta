@@ -1,0 +1,58 @@
+# Deploy en Coolify (Docker Compose). Dominios (se asignan en la UI de Coolify):
+#   frontend -> https://precios.vila.ar      (puerto 3000)
+#   backend  -> https://api.precios.vila.ar  (puerto 8000)
+# Variables requeridas: ver docs/DEPLOY_COOLIFY.md
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acuantoesta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definir POSTGRES_PASSWORD}
+      POSTGRES_DB: acuantoesta
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acuantoesta"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://acuantoesta:${POSTGRES_PASSWORD}@db:5432/acuantoesta
+      DATABASE_URL_UNPOOLED: postgresql://acuantoesta:${POSTGRES_PASSWORD}@db:5432/acuantoesta
+      SECRET_KEY: ${SECRET_KEY:?definir SECRET_KEY}
+      BACKEND_CORS_ORIGINS: '["https://precios.vila.ar"]'
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_CLAIMS_EMAIL: ${VAPID_CLAIMS_EMAIL:-}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://api.precios.vila.ar/api/v1
+        NEXT_PUBLIC_SITE_URL: https://precios.vila.ar
+    restart: unless-stopped
+    depends_on:
+      - backend
+    expose:
+      - "3000"
+
+volumes:
+  pgdata:
