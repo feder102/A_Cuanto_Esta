@@ -140,6 +140,8 @@ export default function ResultadosContent() {
     if (page !== 1) goToPage(1);
   };
 
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const catLabel = categoria
     ? (CATEGORIES_DESIGN.find((c) => c.id === categoria)?.name ?? categoria)
     : null;
@@ -153,7 +155,7 @@ export default function ResultadosContent() {
           {catLabel && <><span style={{ margin: "0 6px" }}>›</span><span>{catLabel}</span></>}
           {q && <><span style={{ margin: "0 6px" }}>›</span><span style={{ color: "var(--fg)" }}>&quot;{q}&quot;</span></>}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 24, justifyContent: "space-between" }}>
+        <div className="results-head">
           <div>
             <h1 style={{ fontSize: 24 }}>
               {q ? `Resultados para "${q}"` : catLabel ?? "Productos"}
@@ -182,11 +184,15 @@ export default function ResultadosContent() {
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+      <button className="btn secondary filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+        {filtersOpen ? "Ocultar filtros" : "Filtrar y ordenar"}
+      </button>
+
+      <div className="results-layout">
         {/* SIDEBAR — scroll independiente. Las secciones colapsables garantizan que
             en el estado default (~340px) no haya scrollbar ni captura accidental. */}
-        <div style={{ width: 260, flexShrink: 0, position: "sticky", top: 76 }}>
-        <div className="col" style={{ gap: 18, maxHeight: "calc(100vh - 96px)", overflowY: "auto", overscrollBehavior: "contain", paddingRight: 2, paddingBottom: 8 }}>
+        <div className="results-side" data-open={filtersOpen}>
+        <div className="col results-side-scroll" style={{ gap: 18, maxHeight: "calc(100vh - 96px)", overflowY: "auto", overscrollBehavior: "contain", paddingRight: 2, paddingBottom: 8 }}>
           {/* Categorías — colapsable */}
           <div className="card" style={{ padding: 16 }}>
             <button
@@ -539,9 +545,9 @@ function ProductCardFull({ product, isCheapest = false }: {
       onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--border-strong)"; }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderColor = "var(--border)"; }}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "80px 1fr 220px auto", gap: 18, alignItems: "center" }}>
+      <div className="prod-row">
         {imageEl}
-        <div style={{ minWidth: 0 }}>
+        <div className="prod-info" style={{ minWidth: 0 }}>
           <div style={{ fontSize: 11, color: "var(--fg-3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>
             {product.brand}
           </div>
@@ -553,7 +559,7 @@ function ProductCardFull({ product, isCheapest = false }: {
             </div>
           )}
         </div>
-        <div>
+        <div className="prod-price">
           {lowestPrice != null ? (
             <>
               <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 6 }}>
@@ -575,7 +581,7 @@ function ProductCardFull({ product, isCheapest = false }: {
             <div style={{ fontSize: 13, color: "var(--fg-4)" }}>Sin precio disponible</div>
           )}
         </div>
-        <button className="btn secondary" style={{ padding: "8px 10px", fontSize: 12 }} onClick={addToCart} aria-label="Agregar al changuito">
+        <button className="btn secondary prod-add" style={{ padding: "8px 10px", fontSize: 12 }} onClick={addToCart} aria-label="Agregar al changuito">
           <Icon.plus /> <Icon.cart />
         </button>
       </div>
