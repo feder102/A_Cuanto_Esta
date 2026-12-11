@@ -9,6 +9,7 @@ from app.config.settings import settings
 from app.models.price_history import PriceHistory, Supermarket
 from app.scrapers.base import BaseScraper
 from app.scrapers.utils.normalizer import (
+    as_text,
     normalize_product_name,
     map_category,
     map_unit,
@@ -91,7 +92,7 @@ class CotoScraper(BaseScraper):
         return {
             "name": name,
             "normalized_name": normalize_product_name(name),
-            "brand": data.get("product_brand"),
+            "brand": as_text(data.get("product_brand")),
             "category": category,
             "unit": unit,
             "quantity": quantity,
