@@ -84,6 +84,11 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             compare_type=True,
+            # Una transacción por migración: Postgres no deja usar un valor de enum
+            # recién agregado (ADD VALUE) en la misma transacción, y varias migraciones
+            # agregan un supermercado al enum y lo usan después. Sin esto, 'upgrade head'
+            # sobre una base vacía falla (UnsafeNewEnumValueUsage).
+            transaction_per_migration=True,
         )
 
         with context.begin_transaction():
