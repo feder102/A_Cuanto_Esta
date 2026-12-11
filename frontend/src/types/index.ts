@@ -266,3 +266,41 @@ export const PriceAlertApiSchema = z.object({
   notified_at_price: z.coerce.number().nullable().default(null),
 });
 export type PriceAlertApi = z.infer<typeof PriceAlertApiSchema>;
+
+export const PortfolioTradeSchema = z.object({
+  id: z.string(),
+  ticker: z.string(),
+  descripcion: z.string(),
+  nominales: z.number(),
+  moneda: z.string(),
+  origen: z.string(),
+  precio_compra: z.number(),
+  fecha_compra: z.string(),
+  estado: z.string(),
+  precio_venta: z.number().nullable().default(null),
+  fecha_venta: z.string().nullable().default(null),
+  pnl_abs: z.number().nullable().default(null),
+  pnl_pct: z.number().nullable().default(null),
+  notas: z.string().default(""),
+  precio_actual: z.number().nullable().default(null),
+  valor_actual: z.number().nullable().default(null),
+  usd_pct: z.number().nullable().default(null),
+  ccl_pct: z.number().nullable().default(null),
+});
+export type PortfolioTrade = z.infer<typeof PortfolioTradeSchema>;
+
+export const PortfolioSchema = z.object({
+  open: z.array(PortfolioTradeSchema),
+  closed: z.array(PortfolioTradeSchema),
+  summary: z.object({
+    open_cost: z.number(),
+    realized_pnl: z.number(),
+    open_count: z.number(),
+    closed_count: z.number(),
+    open_value: z.number().nullable().default(null),
+    open_pnl: z.number().nullable().default(null),
+    open_pnl_pct: z.number().nullable().default(null),
+    prices_as_of: z.string().nullable().default(null),
+  }),
+});
+export type Portfolio = z.infer<typeof PortfolioSchema>;

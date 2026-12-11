@@ -59,6 +59,15 @@ class Settings(BaseSettings):
     DOLAR_API_URL: str = "https://dolarapi.com"
     DATOS_GOB_AR_API_URL: str = "https://apis.datos.gob.ar/series/api"
 
+    # Cartera real (ledger CSV del proyecto swingTrade, solo lectura, no se versiona)
+    SWINGTRADE_LEDGER_PATH: str = ""
+
+    # Token compartido con el frontend (server-side) para leer /portfolio; vacío = endpoint deshabilitado
+    PORTFOLIO_TOKEN: str = ""
+
+    # Valuación de la cartera (precio actual, P&L, rendimiento en USD/CCL) que genera swingTrade
+    SWINGTRADE_SNAPSHOT_PATH: str = ""
+
     # INDEC (https://api.indec.gob.ar) — datos oficiales. El token es Bearer
     # y se pide en la web del INDEC; sin él los datos devuelven 401.
     INDEC_API_URL: str = "https://api.indec.gob.ar"

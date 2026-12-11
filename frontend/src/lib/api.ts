@@ -6,6 +6,7 @@ import {
   EconomicIndicatorSchema,
   IndecOverviewSchema,
   PriceReferenceItemSchema,
+  PortfolioSchema,
   PriceHistoryRecordSchema,
   PriceIndexSchema,
   PriceInflationAnalysisSchema,
@@ -30,6 +31,7 @@ import {
   type DiscountCheck,
   type PriceAlertApi,
 } from "@/types";
+import type { Portfolio } from "@/types";
 import type { PriceAlert } from "@/lib/priceAlertsContext";
 
 const api = axios.create({
@@ -282,4 +284,10 @@ export async function getPriceAlerts(endpoint: string): Promise<PriceAlert[]> {
 
 export async function deletePriceAlert(alertId: string): Promise<void> {
   await api.delete(`/push/alerts/${encodeURIComponent(alertId)}`);
+}
+
+export async function getPortfolio(): Promise<Portfolio> {
+  // Same-origin: pasa por el Basic Auth de /api/cartera, que reenvía al backend con el token
+  const { data } = await axios.get("/api/cartera");
+  return PortfolioSchema.parse(data);
 }

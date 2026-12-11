@@ -43,6 +43,7 @@ const TABS = [
   { label: "Resultados", href: "/resultados",  icon: <IconResults /> },
   { label: "Producto",   href: "/producto",    icon: <IconProduct /> },
   { label: "Economía",   href: "/economia",    icon: <IconDashboard /> },
+  { label: "Cartera",    href: "/cartera",     icon: <IconDashboard /> },
 ];
 
 const ALL_SUPERMARKETS_ID = "__all__";
