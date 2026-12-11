@@ -52,7 +52,7 @@ indicadores: `docker exec <contenedor-backend> python scripts/fetch_economic_dat
 ## 5. /cartera (swingTrade) — opcional y protegida
 La cartera lee archivos de swingTrade que el compose monta de solo lectura desde
 `/opt/swingTrade/reports/paper` (hace falta que swingTrade viva en el mismo VPS).
-Queda **desactivada** hasta que definas en Coolify:
+Queda **desactivada** (el endpoint responde 404) hasta que definas en Coolify:
 
 | Variable | Valor |
 |---|---|
