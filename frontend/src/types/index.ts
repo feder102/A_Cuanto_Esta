@@ -126,6 +126,73 @@ export const EconomicContextSchema = z.object({
 });
 export type EconomicContext = z.infer<typeof EconomicContextSchema>;
 
+export const LatestPointSchema = z.object({
+  period: z.string(),
+  value: z.number(),
+});
+export type LatestPoint = z.infer<typeof LatestPointSchema>;
+
+export const FoodVsWagesSchema = z.object({
+  labels: z.array(z.string()),
+  ipc_alimentos: z.array(z.number()),
+  salarios: z.array(z.number()),
+});
+export type FoodVsWages = z.infer<typeof FoodVsWagesSchema>;
+
+export const WholesaleVsRetailSchema = z.object({
+  labels: z.array(z.string()),
+  mayorista_alimentos: z.array(z.number()),
+  ipc_alimentos: z.array(z.number()),
+});
+export type WholesaleVsRetail = z.infer<typeof WholesaleVsRetailSchema>;
+
+export const ChildCostGroupSchema = z.object({
+  label: z.string(),
+  bienes_servicios: z.number(),
+  cuidado: z.number(),
+  total: z.number(),
+});
+export const ChildCostSchema = z.object({
+  period: z.string(),
+  groups: z.array(ChildCostGroupSchema),
+});
+export type ChildCost = z.infer<typeof ChildCostSchema>;
+
+// Datos oficiales del INDEC (GET /indec/overview). Todo es opcional: con la
+// tabla vacía el backend responde null en cada campo.
+export const IndecOverviewSchema = z.object({
+  ipc_general_mensual: LatestPointSchema.nullable().default(null),
+  ipc_general_interanual: LatestPointSchema.nullable().default(null),
+  ipc_alimentos_mensual: LatestPointSchema.nullable().default(null),
+  ipc_alimentos_interanual: LatestPointSchema.nullable().default(null),
+  cba: LatestPointSchema.nullable().default(null),
+  cbt: LatestPointSchema.nullable().default(null),
+  ice: LatestPointSchema.nullable().default(null),
+  food_vs_wages: FoodVsWagesSchema.nullable().default(null),
+  wholesale_vs_retail: WholesaleVsRetailSchema.nullable().default(null),
+  child_cost: ChildCostSchema.nullable().default(null),
+});
+export type IndecOverview = z.infer<typeof IndecOverviewSchema>;
+
+// Cruce de precios (GET /indec/price-reference): precio promedio del INDEC vs.
+// la mediana de los productos equivalentes de nuestros supermercados, ambos en
+// el tamaño de referencia del INDEC.
+export const PriceReferenceItemSchema = z.object({
+  code: z.string(),
+  label: z.string(),
+  reference_unit: z.string(),
+  indec_period: z.string(),
+  indec_price: z.number(),
+  ours_median: z.number(),
+  ours_p25: z.number(), // la mitad central de los productos va de p25 a p75
+  ours_p75: z.number(),
+  diff_pct: z.number(), // fracción: 0.1 = 10% más caro que el INDEC
+  n_offers: z.number(),
+  n_products: z.number(),
+  n_supermarkets: z.number(),
+});
+export type PriceReferenceItem = z.infer<typeof PriceReferenceItemSchema>;
+
 export const EconomicIndicatorSchema = z.object({
   id: z.string(),
   indicator_type: z.string(),

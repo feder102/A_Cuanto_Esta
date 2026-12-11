@@ -1,0 +1,99 @@
+{
+  "ipc_general_mensual": {
+    "period": "2026-10-01",
+    "value": 2.2
+  },
+  "ipc_general_interanual": {
+    "period": "2026-10-01",
+    "value": 33.1
+  },
+  "ipc_alimentos_mensual": {
+    "period": "2026-10-01",
+    "value": 2.0
+  },
+  "ipc_alimentos_interanual": {
+    "period": "2026-10-01",
+    "value": 34.6
+  },
+  "cba": {
+    "period": "2026-10-01",
+    "value": 246362.93
+  },
+  "cbt": {
+    "period": "2026-10-01",
+    "value": 546925.7
+  },
+  "ice": {
+    "period": "2026-10-01",
+    "value": 2.22
+  },
+  "food_vs_wages": {
+    "labels": [
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09"
+    ],
+    "ipc_alimentos": [
+      160.62,
+      163.79,
+      166.5,
+      169.84
+    ],
+    "salarios": [
+      175.38,
+      180.33,
+      185.25,
+      187.56
+    ]
+  },
+  "wholesale_vs_retail": {
+    "labels": [
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "mayorista_alimentos": [
+      148.4,
+      150.51,
+      153.05,
+      153.8
+    ],
+    "ipc_alimentos": [
+      162.32,
+      165.0,
+      168.31,
+      171.63
+    ]
+  },
+  "child_cost": {
+    "period": "2026-10-01",
+    "groups": [
+      {
+        "label": "Menor de 1 año",
+        "bienes_servicios": 191423.99,
+        "cuidado": 399896.31,
+        "total": 591320.3
+      },
+      {
+        "label": "1 a 3 años",
+        "bienes_servicios": 247173.2,
+        "cuidado": 457024.35,
+        "total": 704197.56
+      },
+      {
+        "label": "4 a 5 años",
+        "bienes_servicios": 314804.7,
+        "cuidado": 285640.22,
+        "total": 600444.93
+      },
+      {
+        "label": "6 a 12 años",
+        "bienes_servicios": 390516.44,
+        "cuidado": 364352.52,
+        "total": 754868.96
+      }
+    ]
+  }
+}

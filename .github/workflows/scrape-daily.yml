@@ -10,13 +10,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}
+  # mismo grupo que compact-history: no se compacta el historial mientras se scrapea
+  group: price-history-writes
   cancel-in-progress: false
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Tardaba 26-34 min con 225 búsquedas; las 88 nuevas (frescos y despensa) lo llevan a
+    # ~45 min. 90 deja margen para que un día lento de los sitios no corte la corrida.
+    timeout-minutes: 90
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
@@ -66,11 +69,12 @@ jobs:
         working-directory: backend
         run: python scripts/populate_dia_products.py
 
-      - name: La Anonima
-        id: la_anonima
-        continue-on-error: true
-        working-directory: backend
-        run: python scripts/populate_la_anonima_products.py
+      # La Anónima está FUERA del scraping diario a propósito. Su API devuelve HTTP 403 a
+      # todas las búsquedas desde las IP de GitHub Actions (desde otra red responde bien),
+      # así que guardaba 0 productos y el paso salía "exitoso": sus 358 productos están sin
+      # actualizar desde el 2026-05-28. El script (backend/scripts/populate_la_anonima_products.py)
+      # se conserva y ahora falla si no guarda nada. Para volver a incluirla hace falta
+      # correrlo desde otra red (runner propio, proxy) y re-agregar el paso + su outcome abajo.
 
       - name: Chango Mas
         id: chango_mas
@@ -90,7 +94,6 @@ jobs:
             "${{ steps.vea.outcome }}" \
             "${{ steps.jumbo.outcome }}" \
             "${{ steps.dia.outcome }}" \
-            "${{ steps.la_anonima.outcome }}" \
             "${{ steps.chango_mas.outcome }}"; do
             echo "outcome: $outcome"
             if [ "$outcome" = "failure" ]; then

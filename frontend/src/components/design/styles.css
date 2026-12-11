@@ -35,8 +35,8 @@
   --shadow-2: 0 4px 14px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-pop: 0 18px 40px -12px rgba(15, 23, 42, 0.18), 0 4px 10px rgba(15, 23, 42, 0.06);
 
-  --font-sans: "Manrope", "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Manrope", "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), "Manrope", "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-manrope), "Manrope", "Helvetica Neue", Helvetica, ui-sans-serif, system-ui, sans-serif;
 
   /* Per-supermarket swatch colors (original, not copied from real brands) */
   --sm-1: oklch(0.55 0.16 28);   /* coral red */
@@ -500,3 +500,54 @@ table.compare tr.unavailable td { color: var(--fg-4); }
 
 /* divider */
 hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ---- Tabla de cruce INDEC vs. supermercados (app/economia/PriceReferenceSection) ----
+   En escritorio es una tabla de 4 columnas; en pantallas angostas cada fila se
+   reacomoda para que el precio y la diferencia no queden fuera de pantalla. */
+.pr-head,
+.pr-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.8fr 0.9fr;
+  gap: 0 12px;
+  align-items: start;
+}
+.pr-head {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fg-3);
+  padding-bottom: 10px;
+}
+.pr-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.pr-mobile-label {
+  display: none;
+}
+@media (max-width: 640px) {
+  .pr-head {
+    display: none;
+  }
+  .pr-row {
+    grid-template-columns: 1fr 1fr auto;
+    grid-template-areas:
+      "prod prod diff"
+      "indec ours ours";
+    row-gap: 8px;
+  }
+  .pr-prod { grid-area: prod; }
+  .pr-diff { grid-area: diff; }
+  .pr-indec { grid-area: indec; }
+  .pr-ours { grid-area: ours; }
+  .pr-mobile-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-3);
+    margin-bottom: 2px;
+  }
+}

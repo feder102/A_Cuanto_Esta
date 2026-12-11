@@ -2,6 +2,7 @@
 Clase base abstracta para todos los scrapers del proyecto.
 Define la interfaz común y manejo de HTTP/delays.
 """
+import hashlib
 import re
 import time
 from abc import ABC, abstractmethod
@@ -19,6 +20,22 @@ _BARCODE_RE = re.compile(r"^\d{8,14}$")
 def is_real_barcode(barcode: str | None) -> bool:
     """True si el barcode es un EAN/UPC real (8-14 dígitos numéricos)."""
     return bool(barcode and _BARCODE_RE.match(barcode))
+
+
+def alias_key(store_name: str, barcode: str | None, product_data: dict) -> str:
+    """
+    Identificador estable del producto en una tienda, para la tabla de alias.
+
+    Sin código de barras (ej. frutas y verduras VTEX, que no traen `ean`) el alias se
+    armaba con alias_id = NULL: la columna no admite nulos, la base lo rechazaba y se
+    perdía el lote entero del término de búsqueda. Se usa un hash de la URL de la
+    publicación (o del nombre si no hay URL): estable entre corridas y cabe en los 100
+    caracteres de la columna.
+    """
+    if barcode:
+        return barcode
+    ident = product_data.get("url") or product_data.get("normalized_name") or product_data["name"]
+    return f"{store_name}:{hashlib.sha1(ident.encode()).hexdigest()[:20]}"
 
 
 class BaseScraper(ABC):
@@ -106,10 +123,11 @@ class BaseScraper(ABC):
                 return p, False
             return self._create_product(db_session, product_data, barcode), True
 
-        # Barcode interno: buscar alias existente primero
+        # Barcode interno (o ausente): buscar alias existente primero
+        alias_id = alias_key(store_name, barcode, product_data)
         existing_alias = (
             db_session.query(ProductAlias)
-            .filter_by(alias_source=store_name, alias_id=barcode)
+            .filter_by(alias_source=store_name, alias_id=alias_id)
             .first()
         )
         if existing_alias:
@@ -131,7 +149,7 @@ class BaseScraper(ABC):
         if match and confidence >= 0.85:
             db_session.add(ProductAlias(
                 alias_source=store_name,
-                alias_id=barcode,
+                alias_id=alias_id,
                 canonical_product_id=match.id,
                 match_type=MatchType.FUZZY,
                 confidence=confidence,
@@ -142,7 +160,7 @@ class BaseScraper(ABC):
         new_p = self._create_product(db_session, product_data, barcode)
         db_session.add(ProductAlias(
             alias_source=store_name,
-            alias_id=barcode,
+            alias_id=alias_id,
             canonical_product_id=new_p.id,
             match_type=MatchType.FUZZY,
             confidence=1.0,
