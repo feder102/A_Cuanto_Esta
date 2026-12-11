@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     DOLAR_API_URL: str = "https://dolarapi.com"
     DATOS_GOB_AR_API_URL: str = "https://apis.datos.gob.ar/series/api"
 
+    # Cartera real (ledger CSV del proyecto swingTrade, solo lectura, no se versiona)
+    SWINGTRADE_LEDGER_PATH: str = ""
+
+    # Valuación de la cartera (precio actual, P&L, rendimiento en USD/CCL) que genera swingTrade
+    SWINGTRADE_SNAPSHOT_PATH: str = ""
+
     # Coto Digital (Constructor.io)
     COTO_BASE_URL: str = "https://www.cotodigital.com.ar"
     CONSTRUCTOR_API_URL: str = "https://ac.cnstrc.com"

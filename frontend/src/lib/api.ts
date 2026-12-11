@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import {
   EconomicContextSchema,
   EconomicIndicatorSchema,
+  PortfolioSchema,
   PriceHistoryRecordSchema,
   PriceIndexSchema,
   PriceInflationAnalysisSchema,
@@ -26,6 +27,7 @@ import {
   type DiscountCheck,
   type PriceAlertApi,
 } from "@/types";
+import type { Portfolio } from "@/types";
 import type { PriceAlert } from "@/lib/priceAlertsContext";
 
 const api = axios.create({
@@ -268,4 +270,9 @@ export async function getPriceAlerts(endpoint: string): Promise<PriceAlert[]> {
 
 export async function deletePriceAlert(alertId: string): Promise<void> {
   await api.delete(`/push/alerts/${encodeURIComponent(alertId)}`);
+}
+
+export async function getPortfolio(): Promise<Portfolio> {
+  const { data } = await api.get("/portfolio");
+  return PortfolioSchema.parse(data);
 }
