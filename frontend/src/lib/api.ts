@@ -273,6 +273,7 @@ export async function deletePriceAlert(alertId: string): Promise<void> {
 }
 
 export async function getPortfolio(): Promise<Portfolio> {
-  const { data } = await api.get("/portfolio");
+  // Same-origin: pasa por el Basic Auth de /api/cartera, que reenvía al backend con el token
+  const { data } = await axios.get("/api/cartera");
   return PortfolioSchema.parse(data);
 }

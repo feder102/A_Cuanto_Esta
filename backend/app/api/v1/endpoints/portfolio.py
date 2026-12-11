@@ -6,11 +6,12 @@ desde SWINGTRADE_LEDGER_PATH. Si no existe, el endpoint responde 404 con un
 mensaje claro en vez de romper.
 """
 import csv
+import hmac
 import json
 from pathlib import Path
 from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
 
 from app.config.settings import settings
@@ -98,8 +99,16 @@ def _row_to_trade(r: dict) -> PortfolioTrade:
 
 
 @router.get("", response_model=PortfolioResponse)
-def get_portfolio():
-    """Posiciones abiertas y operaciones cerradas del ledger de swingTrade."""
+def get_portfolio(x_portfolio_token: str = Header(default="")):
+    """Posiciones abiertas y operaciones cerradas del ledger de swingTrade.
+
+    Datos personales: requiere el header X-Portfolio-Token (lo manda el frontend
+    desde el servidor, nunca el navegador). Sin PORTFOLIO_TOKEN configurado el
+    endpoint no existe (404)."""
+    if not settings.PORTFOLIO_TOKEN:
+        raise HTTPException(status_code=404, detail="Not Found")
+    if not hmac.compare_digest(x_portfolio_token.encode(), settings.PORTFOLIO_TOKEN.encode()):
+        raise HTTPException(status_code=401, detail="Token inválido")
     if not settings.SWINGTRADE_LEDGER_PATH or not Path(settings.SWINGTRADE_LEDGER_PATH).is_file():
         raise HTTPException(status_code=404, detail="No se encontró el ledger de la cartera")
     with open(settings.SWINGTRADE_LEDGER_PATH, newline="") as f:

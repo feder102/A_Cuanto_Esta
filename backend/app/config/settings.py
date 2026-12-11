@@ -62,6 +62,9 @@ class Settings(BaseSettings):
     # Cartera real (ledger CSV del proyecto swingTrade, solo lectura, no se versiona)
     SWINGTRADE_LEDGER_PATH: str = ""
 
+    # Token compartido con el frontend (server-side) para leer /portfolio; vacío = endpoint deshabilitado
+    PORTFOLIO_TOKEN: str = ""
+
     # Valuación de la cartera (precio actual, P&L, rendimiento en USD/CCL) que genera swingTrade
     SWINGTRADE_SNAPSHOT_PATH: str = ""
 
