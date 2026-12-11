@@ -47,6 +47,8 @@ Historial de precios. Cada registro es un precio observado en un momento dado pa
 | store_id | VARCHAR(100) | Si | ID de sucursal |
 | created_at | TIMESTAMP | No | Fecha de creacion del registro |
 
+**Retencion:** una fila por dia durante 100 dias; entre 100 dias y 1 año, la ultima fila de cada semana; mas viejo, la ultima de cada mes (`app/services/price_history_retention.py`, `scripts/compact_price_history.py`). El workflow `compact-history` corre cada lunes en dry-run y el primer lunes de cada mes borra, guardando antes un respaldo CSV (artefacto de 30 días). Para devolver el espacio a Neon: `vacuum-history`, a mano.
+
 **Indices compuestos:**
 - `idx_product_supermarket_date` → (product_id, supermarket, scraped_at)
 - `idx_supermarket_date` → (supermarket, scraped_at)
@@ -72,6 +74,34 @@ Indicadores macroeconomicos de Argentina.
 **Tipos de indicador:** `inflation_monthly`, `inflation_yearly`, `dollar_blue`, `dollar_oficial`, `dollar_mep`, `dollar_ccl`, `uva_index`, `plazo_fijo_rate`, `risk_country`, `ipc_category`
 
 **Fuentes:** `argentina_datos`, `datos_gob_ar`, `dolarapi`
+
+### indec_observations
+
+Datos oficiales del INDEC en formato largo: una fila por serie, region, tipo de indicador y periodo. Independiente de `economic_indicators` (que no tiene lugar para region, nivel ni tipo de indicador). La carga es upsert porque el INDEC revisa valores ya publicados.
+
+| Columna | Tipo | Nullable | Descripcion |
+|---|---|---|---|
+| id | UUID | PK | Identificador unico |
+| dataset | VARCHAR(80) | No | Slug del dataset (ej: `ipc_nacional`) |
+| classifier | VARCHAR(120) | No | Clasificador (ej: `COICOP Argentina 2019`) |
+| level | VARCHAR(60) | No | Nivel (ej: `Division`, `Producto`) |
+| series_code | VARCHAR(40) | No | Codigo de serie (ej: `01`, `CBA`) |
+| series_name | TEXT | No | Descripcion legible (texto libre del INDEC) |
+| region | VARCHAR(40) | No | Region; los datasets sin region se guardan como `Nacional` (el mayorista usa `Total del país`) |
+| indicator | VARCHAR(60) | No | Indicador de origen cuando un dataset mezcla varios con los mismos codigos de serie (mayorista: `IPP`, `IPIB`, `IPIM`). `''` en los demas datasets |
+| indicator_type | VARCHAR(60) | No | `Indice`, `v_m`, `v_ia`, `v_acum`, `Precio promedio`... |
+| unit | TEXT | Si | Unidad de medida (texto libre del INDEC) |
+| indicator_description | TEXT | Si | Como leer el valor; en los precios promedio es la unidad de referencia (ej: `Valor por 390 g`). Las filas cargadas antes de existir esta columna se completan con la proxima sincronizacion (ultimos 3 meses) o con `--full` |
+| period | DATE | No | Primer dia del mes del dato |
+| value | NUMERIC(18,4) | No | Valor |
+| notes | TEXT | Si | Observaciones del INDEC |
+| ingested_at | TIMESTAMPTZ | No | Cuando se cargo o se modifico por ultima vez (las filas sin cambios no se reescriben) |
+
+**Unicidad:** `uq_indec_observation_key` sobre `(dataset, classifier, level, series_code, region, indicator, indicator_type, period)`. `region` e `indicator` son NOT NULL a proposito: en PostgreSQL dos `NULL` no cuentan como iguales y el upsert duplicaria filas. `indicator` es necesario porque en el mayorista 396 de 604 claves se repetian entre `IPP`, `IPIB` e `IPIM`.
+
+**Indice de lectura:** `ix_indec_observation_lookup` sobre `(dataset, series_code, region, indicator_type, period)`.
+
+**Datasets y cortes** (se definen en `backend/app/services/indec/registry.py`): `ipc_nacional`, `valorizacion_canastas_cba_cbt`, `indice_salarios`, `canasta-crianza` (viene en formato ancho; `reshape.py` la pasa a 12 series: 3 componentes x 4 tramos de edad) y `sipm_precios_mayoristas` (solo el indicador `IPIM`: agro, alimentos y bebidas y nivel general).
 
 ## Enums
 

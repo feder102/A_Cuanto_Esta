@@ -4,7 +4,7 @@ Modelo de base de datos para Historial de Precios
 from sqlalchemy import Column, String, Numeric, Boolean, DateTime, ForeignKey, Index, Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
-from datetime import timedelta
+from datetime import timedelta, timezone
 import uuid
 import enum
 
@@ -88,4 +88,7 @@ class PriceHistory(Base):
     @property
     def is_stale(self) -> bool:
         """True si este precio no se actualizó en las últimas STALE_THRESHOLD_HOURS horas."""
-        return utcnow_aware() - self.scraped_at > timedelta(hours=STALE_THRESHOLD_HOURS)
+        scraped_at = self.scraped_at
+        if scraped_at.tzinfo is None:  # SQLite (tests) devuelve naive aunque la columna sea timestamptz
+            scraped_at = scraped_at.replace(tzinfo=timezone.utc)
+        return utcnow_aware() - scraped_at > timedelta(hours=STALE_THRESHOLD_HOURS)

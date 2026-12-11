@@ -68,6 +68,11 @@ class Settings(BaseSettings):
     # Valuación de la cartera (precio actual, P&L, rendimiento en USD/CCL) que genera swingTrade
     SWINGTRADE_SNAPSHOT_PATH: str = ""
 
+    # INDEC (https://api.indec.gob.ar) — datos oficiales. El token es Bearer
+    # y se pide en la web del INDEC; sin él los datos devuelven 401.
+    INDEC_API_URL: str = "https://api.indec.gob.ar"
+    INDEC_API_TOKEN: Optional[str] = None
+
     # Coto Digital (Constructor.io)
     COTO_BASE_URL: str = "https://www.cotodigital.com.ar"
     CONSTRUCTOR_API_URL: str = "https://ac.cnstrc.com"

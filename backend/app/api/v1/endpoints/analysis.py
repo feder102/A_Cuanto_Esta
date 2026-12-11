@@ -17,6 +17,7 @@ from app.config.database import get_db
 from app.models.economic_indicator import EconomicIndicator, IndicatorType
 from app.models.price_history import PriceHistory, Supermarket
 from app.models.product import Product
+from app.services.price_history_retention import DAILY_RETENTION_DAYS
 from app.utils.time import utcnow_aware
 
 router = APIRouter()
@@ -154,7 +155,7 @@ class TopMover(BaseModel):
 
 @router.get("/top-movers", response_model=list[TopMover])
 def top_movers(
-    days: int = Query(7, ge=1, le=365, description="Ventana en días"),
+    days: int = Query(7, ge=1, le=DAILY_RETENTION_DAYS, description="Ventana en días"),
     limit: int = Query(6, ge=1, le=50),
     db: Session = Depends(get_db),
 ):
@@ -196,7 +197,7 @@ class PriceIndexResponse(BaseModel):
 
 @router.get("/price-index", response_model=PriceIndexResponse)
 def price_index(
-    days: int = Query(7, ge=1, le=365, description="Ventana en días"),
+    days: int = Query(7, ge=1, le=DAILY_RETENTION_DAYS, description="Ventana en días"),
     db: Session = Depends(get_db),
 ):
     """
@@ -215,7 +216,7 @@ def price_index(
 
 @router.get("/category-variation")
 def category_variation(
-    days: int = Query(30, ge=1, le=365, description="Ventana en días"),
+    days: int = Query(30, ge=1, le=DAILY_RETENTION_DAYS, description="Ventana en días"),
     db: Session = Depends(get_db),
 ) -> dict[str, float]:
     """
@@ -239,7 +240,7 @@ def category_variation(
 def price_vs_inflation(
     product_id: UUID = Query(..., description="ID del producto"),
     supermarket: Supermarket = Query(..., description="Supermercado"),
-    days: int = Query(30, ge=1, le=365, description="Período en días"),
+    days: int = Query(30, ge=1, le=DAILY_RETENTION_DAYS, description="Período en días"),
     db: Session = Depends(get_db),
 ):
     """

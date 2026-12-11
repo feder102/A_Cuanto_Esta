@@ -8,6 +8,20 @@ import unicodedata
 from app.models.product import ProductCategory, ProductUnit
 
 
+def as_text(value) -> str | None:
+    """
+    Convierte un valor de una API en texto limpio, o None si está vacío.
+
+    Las APIs no son consistentes con los tipos: Coto devuelve la marca "1891" como entero
+    y eso rompía la normalización (`normalize() argument 2 must be str, not int`), con lo
+    que se perdía el lote entero del término de búsqueda.
+    """
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
 # Mapeo de categorías de Coto → ProductCategory
 # Se busca coincidencia en el path_list de los grupos (de más general a más específico)
 _CATEGORY_MAP: dict[str, ProductCategory] = {

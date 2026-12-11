@@ -14,7 +14,7 @@ from app.config.settings import settings
 from app.models.product import ProductUnit
 from app.models.price_history import PriceHistory, Supermarket
 from app.scrapers.base import BaseScraper
-from app.scrapers.utils.normalizer import normalize_product_name, map_category
+from app.scrapers.utils.normalizer import as_text, normalize_product_name, map_category
 
 PER_PAGE = 20
 _SEARCH_PATH = "/catalogo/buscador"
@@ -87,7 +87,7 @@ class LaAnonimaScraper(BaseScraper):
         return {
             "name":              raw.get("titulo", ""),
             "normalized_name":   normalize_product_name(raw.get("titulo", "")),
-            "brand":             raw.get("descMarca"),
+            "brand":             as_text(raw.get("descMarca")),
             "category":          category,
             "unit":              ProductUnit.UNIDAD,
             "quantity":          None,

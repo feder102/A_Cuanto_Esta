@@ -1,0 +1,29 @@
+# .github/workflows/vacuum-history.yml
+# VACUUM FULL de price_history (devuelve a Neon el espacio de las filas compactadas).
+# Solo manual. Bloquea la tabla unos minutos: lanzarlo de madrugada, lejos del scraping (06:00 UTC).
+name: VACUUM FULL de price_history
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: price-history-writes
+  cancel-in-progress: false
+
+jobs:
+  vacuum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-backend
+      - name: VACUUM FULL
+        working-directory: backend
+        run: python scripts/vacuum_price_history.py

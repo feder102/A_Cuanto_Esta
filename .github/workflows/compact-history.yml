@@ -1,0 +1,60 @@
+# .github/workflows/compact-history.yml
+# Retención de price_history: 100 días diarios, hasta 1 año semanal, después mensual.
+# Corre todos los lunes. El primer lunes de cada mes (día 1 a 7) BORRA de verdad; el resto de los
+# lunes es DRY-RUN (solo informa cuántas filas sobran). También se puede lanzar a mano con
+# "apply" = true. Al borrar guarda un respaldo CSV como artefacto (30 días) antes de eliminar.
+# No hace VACUUM FULL (bloquea la tabla): para devolver el espacio a Neon, lanzar a mano
+# el workflow vacuum-history de madrugada, cuando haga falta.
+name: Retención de historial de precios
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Borrar de verdad (con respaldo). Sin marcar, solo informa'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # comparte grupo con el scraping para no compactar mientras se escribe
+  group: price-history-writes
+  cancel-in-progress: false
+
+jobs:
+  compact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SECRET_KEY: ${{ secrets.SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-backend
+
+      - name: Decidir modo (dry-run o aplicar)
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$(date -u +%d | sed 's/^0//')" -le 7 ]; then APPLY=true; else APPLY=false; fi
+          else
+            APPLY="${{ inputs.apply }}"
+          fi
+          echo "apply=$APPLY" >> "$GITHUB_OUTPUT"
+          echo "Modo: apply=$APPLY"
+
+      - name: Compactar price_history
+        working-directory: backend
+        run: python scripts/compact_price_history.py ${{ steps.mode.outputs.apply == 'true' && '--apply --backup-dir ../backups' || '' }}
+
+      - name: Guardar respaldo
+        if: ${{ steps.mode.outputs.apply == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-history-backup
+          path: backups/
+          retention-days: 30

@@ -16,6 +16,7 @@ from app.models.product import ProductCategory
 from app.models.price_history import PriceHistory, Supermarket
 from app.scrapers.base import BaseScraper
 from app.scrapers.utils.normalizer import (
+    as_text,
     normalize_product_name,
     map_category,
     map_unit,
@@ -127,7 +128,7 @@ class CarrefourScraper(BaseScraper):
         return {
             "name": name,
             "normalized_name": normalize_product_name(name),
-            "brand": raw.get("brand"),
+            "brand": as_text(raw.get("brand")),
             "category": category,
             "unit": map_unit("", ""),  # VTEX no expone unidad en este endpoint
             "quantity": None,
