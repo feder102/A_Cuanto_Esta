@@ -76,19 +76,19 @@ export default function Home() {
   };
 
   return (
-    <div className="page" style={{ paddingTop: 40 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 40, alignItems: "start" }}>
+    <div className="page home-page">
+      <div className="home-grid">
 
         {/* LEFT — search + categories */}
         <div>
           {/* Hero */}
-          <div style={{ textAlign: "center", marginBottom: 36 }}>
+          <div className="hero">
             <div style={{ display: "inline-flex", gap: 6, alignItems: "center", color: "var(--fg-3)", fontSize: 12, marginBottom: 14, padding: "4px 12px", background: "var(--bg-2)", borderRadius: 999, border: "1px solid var(--border)" }}>
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--good)", display: "inline-block" }} />
               Precios actualizados hoy
               {eco?.asOfDate && <> · <span className="mono">{eco.asOfDate}</span></>}
             </div>
-            <h1 style={{ fontSize: 44, marginBottom: 8, letterSpacing: "-0.025em" }}>
+            <h1 className="hero-title">
               ¿A cuánto está?
             </h1>
             <p style={{ color: "var(--fg-2)", fontSize: 16, margin: 0 }}>
@@ -105,7 +105,7 @@ export default function Home() {
             <div className="search lg">
               <span className="search-icon"><Icon.search width={22} height={22} /></span>
               <input
-                placeholder="Buscá un producto, marca o código de barras…"
+                placeholder="Producto, marca o código…"
                 value={query}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
@@ -113,11 +113,11 @@ export default function Home() {
                 onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
               />
               <button
-                className="btn"
-                style={{ position: "absolute", right: 8, top: 8, padding: "12px 18px" }}
+                className="btn search-go"
+                aria-label="Buscar"
                 onClick={() => submit()}
               >
-                Buscar <Icon.arrowR />
+                <span className="search-go-label">Buscar</span> <Icon.arrowR />
               </button>
             </div>
 
@@ -156,7 +156,7 @@ export default function Home() {
 
           {/* Trending chips */}
           {topMovers.length > 0 && (
-            <div style={{ display: "flex", gap: 8, marginBottom: 48, flexWrap: "wrap", alignItems: "center" }}>
+            <div className="chips-row">
               <span style={{ fontSize: 12, color: "var(--fg-3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginRight: 4 }}>
                 <Icon.trend style={{ verticalAlign: -2, marginRight: 4 }} />
                 Mayor variación
@@ -182,7 +182,7 @@ export default function Home() {
               )}
             </span>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
+          <div className="cat-grid">
             {CATEGORIES_DESIGN.map((cat) => {
               const count = categoryFacets?.[cat.backendId];
               return (
@@ -202,7 +202,7 @@ export default function Home() {
                   onMouseEnter={(e) => { const el = e.currentTarget; el.style.borderColor = "var(--border-strong)"; el.style.boxShadow = "var(--shadow-2)"; }}
                   onMouseLeave={(e) => { const el = e.currentTarget; el.style.borderColor = "var(--border)"; el.style.boxShadow = "var(--shadow-1)"; }}
                 >
-                  <div style={{ flexShrink: 0 }}>
+                  <div className="cat-ico">
                     <CatIcon id={cat.id} size={54} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>

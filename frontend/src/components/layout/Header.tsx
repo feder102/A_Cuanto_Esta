@@ -136,12 +136,12 @@ export default function Header() {
         <Dropdown
           open={smOpen}
           setOpen={setSmOpen}
-          label={<>Supermercados: <strong>{supermarketLabel}</strong> <Icon.chevron /></>}
+          label={<><span className="tb-long">Supermercados:</span> <strong>{supermarketLabel}</strong> <Icon.chevron /></>}
           items={SUPERMARKETS}
           selected={supermarketId}
           onSelect={handleSupermarketSelect}
         />
-        <Link href="/changuito" className="tb-pill" style={{ position: "relative", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+        <Link href="/changuito" aria-label="Changuito" className="tb-pill" style={{ position: "relative", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
           <Icon.cart />
           {itemCount > 0 && (
             <span style={{
@@ -154,7 +154,7 @@ export default function Header() {
             </span>
           )}
         </Link>
-        <Link href="/alertas" className="tb-pill" style={{ position: "relative", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+        <Link href="/alertas" aria-label="Alertas" className="tb-pill" style={{ position: "relative", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
           <Icon.bell />
           {alerts.length > 0 && (
             <span style={{
@@ -193,7 +193,7 @@ function Dropdown({
   return (
     <div style={{ position: "relative" }}>
       <button
-        className="tb-pill"
+        className="tb-pill tb-sm"
         onClick={() => setOpen(!open)}
         style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}
       >

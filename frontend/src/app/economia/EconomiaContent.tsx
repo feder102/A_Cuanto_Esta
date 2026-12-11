@@ -114,7 +114,7 @@ export default function EconomiaContent() {
       )}
 
       {/* TOP CARDS */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 16, marginBottom: 22 }}>
+      <div className="eco-top" style={{ marginBottom: 22 }}>
         <IndicatorCard
           label="Inflación mensual"
           subtitle="último dato · INDEC"
@@ -152,7 +152,7 @@ export default function EconomiaContent() {
       </div>
 
       {/* MAIN CHARTS */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 22 }}>
+      <div className="eco-two" style={{ marginBottom: 22 }}>
         {/* Inflación mensual */}
         <div className="card" style={{ padding: 22 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
@@ -259,7 +259,7 @@ export default function EconomiaContent() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "10px 32px" }}>
+        <div className="eco-cats">
           {CATEGORIES_DESIGN
             .filter((cat) => categoryVariation?.[cat.backendId] != null)
             .map((cat) => {

@@ -49,18 +49,18 @@ export default function ProductoIndexPage() {
         <div className="search lg" style={{ position: "relative", marginBottom: 20 }}>
           <span className="search-icon"><Icon.search width={22} height={22} /></span>
           <input
-            placeholder="Buscá un producto, marca o código de barras…"
+            placeholder="Producto, marca o código…"
             value={query}
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") submit(); }}
           />
           <button
-            className="btn"
-            style={{ position: "absolute", right: 8, top: 8, padding: "12px 18px" }}
+            className="btn search-go"
+            aria-label="Buscar"
             onClick={() => submit()}
           >
-            Buscar <Icon.arrowR />
+            <span className="search-go-label">Buscar</span> <Icon.arrowR />
           </button>
         </div>
 
@@ -86,7 +86,7 @@ export default function ProductoIndexPage() {
         <h2>O explorá por categoría</h2>
         <span className="subtle"><span className="mono">12</span> categorías</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+      <div className="grid-4">
         {CATEGORIES_DESIGN.map((cat, i) => {
           const count = categoryQueries[i]?.data?.count;
           return (

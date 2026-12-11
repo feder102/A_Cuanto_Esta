@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
@@ -14,6 +14,10 @@ import { env } from "@/lib/env";
 const SITE_TITLE = "¿A Cuánto Está? — Comparador de precios en supermercados argentinos";
 const SITE_DESCRIPTION =
   "Comparamos precios de miles de productos en 9 supermercados argentinos con contexto económico en tiempo real (inflación, dólar).";
+
+// viewportFit "cover" deja usar env(safe-area-inset-bottom) para que la barra inferior
+// no quede tapada por la barra de gestos del iPhone.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),

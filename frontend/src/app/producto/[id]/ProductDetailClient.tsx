@@ -90,12 +90,12 @@ export default function ProductDetailClient({ id }: { id: string }) {
       </div>
 
       {/* HEADER */}
-      <div style={{ display: "flex", gap: 24, marginBottom: 28 }}>
+      <div className="pd-head" style={{ marginBottom: 28 }}>
         {product.image_url
           ? <img src={product.image_url} alt={product.name} style={{ width: 140, height: 140, objectFit: "contain", borderRadius: 12, border: "1px solid var(--border)", flexShrink: 0 }} />
           : <ImagePlaceholder w={140} h={140} label={product.brand ?? product.name} />}
         <div style={{ flex: 1 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+          <div className="pd-top">
             <div>
               <div style={{ fontSize: 12, color: "var(--fg-3)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
                 {product.brand}
@@ -103,7 +103,7 @@ export default function ProductDetailClient({ id }: { id: string }) {
               </div>
               <h1 style={{ fontSize: 26, marginBottom: 8 }}>{product.full_name}</h1>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8, flexShrink: 0 }}>
+            <div className="pd-actions">
               <button
                 className={has(product.id) ? "btn secondary" : "btn"}
                 style={{ fontSize: 12.5 }}

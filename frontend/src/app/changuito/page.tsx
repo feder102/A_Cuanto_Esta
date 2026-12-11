@@ -80,7 +80,7 @@ export default function ChanguitoPage() {
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 320px", gap: 24, alignItems: "start" }}>
+      <div className="split-grid">
         {/* LISTA */}
         <div className="col" style={{ gap: 10 }}>
           {isLoading && <div style={{ color: "var(--fg-4)", padding: "24px 0" }}>Cargando…</div>}
@@ -90,11 +90,11 @@ export default function ChanguitoPage() {
             const cheapest = p.current_prices.reduce((best, cp) =>
               (!best || cp.price < best.price) ? cp : best, null as ProductWithPrices["current_prices"][0] | null);
             return (
-              <div key={item.productId} className="card" style={{ padding: 14, display: "flex", alignItems: "center", gap: 14 }}>
+              <div key={item.productId} className="card cart-row" style={{ padding: 14 }}>
                 {p.image_url
-                  ? <img src={p.image_url} alt={p.name} style={{ width: 56, height: 56, objectFit: "contain", borderRadius: 8, border: "1px solid var(--border)" }} />
+                  ? <img className="cart-img" src={p.image_url} alt={p.name} style={{ width: 56, height: 56, objectFit: "contain", borderRadius: 8, border: "1px solid var(--border)" }} />
                   : <ImagePlaceholder w={56} h={56} label={p.brand ?? p.name} />}
-                <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="cart-name" style={{ flex: 1, minWidth: 0 }}>
                   <Link href={`/producto/${p.id}`} style={{ fontWeight: 600, fontSize: 13.5, color: "var(--fg)", textDecoration: "none" }}>
                     {p.full_name}
                   </Link>
@@ -105,15 +105,15 @@ export default function ChanguitoPage() {
                     </div>
                   )}
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                <div className="cart-qty" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <button className="btn secondary" style={{ padding: "4px 9px", fontSize: 13 }}
                     onClick={() => setQty(item.productId, item.qty - 1)}>−</button>
                   <span className="mono" style={{ minWidth: 20, textAlign: "center", fontSize: 13 }}>{item.qty}</span>
                   <button className="btn secondary" style={{ padding: "4px 9px", fontSize: 13 }}
                     onClick={() => setQty(item.productId, item.qty + 1)}>+</button>
                 </div>
-                {cheapest && <Price value={cheapest.price * item.qty} size="md" />}
-                <button aria-label="Quitar" onClick={() => remove(item.productId)}
+                {cheapest && <span className="cart-price"><Price value={cheapest.price * item.qty} size="md" /></span>}
+                <button className="cart-remove" aria-label="Quitar" onClick={() => remove(item.productId)}
                   style={{ background: "none", border: 0, cursor: "pointer", color: "var(--fg-4)" }}>
                   <Icon.close />
                 </button>
