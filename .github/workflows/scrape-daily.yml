@@ -16,6 +16,10 @@ concurrency:
 
 jobs:
   scrape:
+    # Las corridas programadas solo tienen sentido en el repo original, que tiene las claves
+    # de su base (Neon). En el fork no hay claves y la base de precios.vila.ar vive dentro del
+    # VPS, fuera del alcance de GitHub: ahí fallaban siempre. A mano se puede seguir lanzando.
+    if: github.event_name != 'schedule' || github.repository == 'AgustinLuconi/A_Cuanto_Esta'
     runs-on: ubuntu-latest
     # Tardaba 26-34 min con 225 búsquedas; las 88 nuevas (frescos y despensa) lo llevan a
     # ~45 min. 90 deja margen para que un día lento de los sitios no corte la corrida.
