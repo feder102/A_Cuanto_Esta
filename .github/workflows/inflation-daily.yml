@@ -15,6 +15,10 @@ concurrency:
 
 jobs:
   fetch-inflation:
+    # Las corridas programadas solo tienen sentido en el repo original, que tiene las claves
+    # de su base (Neon). En el fork no hay claves y la base de precios.vila.ar vive dentro del
+    # VPS, fuera del alcance de GitHub: ahí fallaban siempre. A mano se puede seguir lanzando.
+    if: github.event_name != 'schedule' || github.repository == 'AgustinLuconi/A_Cuanto_Esta'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
